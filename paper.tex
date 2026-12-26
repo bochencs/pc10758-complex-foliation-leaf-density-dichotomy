@@ -1,0 +1,370 @@
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{
+  hidelinks,
+  pdfauthor={},
+  pdftitle={},
+  pdfsubject={},
+  pdfkeywords={},
+  pdfcreator={},
+  pdfproducer={}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\Int}{\operatorname{int}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\GL}{\operatorname{GL}}
+
+\title{Density of Leaves of Generic Entire and Polynomial Foliations of $\mathbb{C}^n$ in Dimension $n \ge 3$}
+\author{Bo Chen\\University of Hong Kong}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve both parts of OpenPhysics Commons problem PC-010758 (Ilyashenko's Problem~14 in dimension $n \ge 3$), establishing opposite answers for the two genericity classes:
+\begin{enumerate}
+  \item \textbf{Entire vector fields (Affirmative, residual set):} For every $n \ge 2$ (and in particular every $n \ge 3$), in the Fr\'echet space of entire holomorphic vector fields on $\C^n$ with the topology of uniform convergence on compact sets, there is a countable intersection of open dense sets of fields for which \emph{every} regular leaf is dense in $\C^n$.
+  \item \textbf{Fixed-degree polynomial vector fields (Negative, open set of positive Lebesgue measure):} For every $n \ge 3$ and every degree $d \ge 2$, there exists a nonempty Euclidean open set of degree-$d$ homogeneous leading terms on $\C^n$ such that for \emph{every} choice of lower-degree terms, the resulting polynomial vector field on $\C^n$ admits no dense regular complex leaf.
+\end{enumerate}
+The entire-field proof combines an explicit homogeneous model $Y_j(z) = z_j\bigl(z_j^q + i \sum_{l=1}^n z_l^q\bigr)$ with a tube-controlled Gaussian-kernel entire approximation lemma on balls with attached smooth arcs (built over polynomial convexity of Izzo--Stout and admissible-set approximation of Forn\ae ss--Forstneri\v{c}--Wold), realization of prescribed affine transfers forming a contractive covering system on a single transverse section, and a large-sphere rescaling argument with Sard simplicity and strict subharmonicity. The polynomial disproof lifts Gehlawat's Jouanolou potential inequality into an explicitly positively invariant outward-escaping region $\mathcal{R} \subset \C^n$ and constructs an open family of closed regular leaves avoiding a fixed ball, persisting under arbitrary affine lower-degree perturbations and higher-dimensional couplings.
+\end{abstract}
+
+\section{Introduction and Main Theorems}
+
+Consider singular holomorphic foliations of $\C^n$ defined by the complex trajectories of holomorphic vector fields, where a \emph{regular leaf} is a maximal connected complex integral curve in the complement of the zero locus. Ilyashenko's Problem~14~\cite{Ilyashenko2008} asks whether all regular leaves of a generic foliation are dense in $\C^n$ in two natural classes:
+\begin{itemize}
+  \item entire holomorphic vector fields on $\C^n$ endowed with the compact-open topology, where \emph{generic} means belonging to a residual (countable intersection of open dense) set;
+  \item affine polynomial vector fields on $\C^n$ of fixed degree $d \ge 2$, where \emph{generic} means for Lebesgue-almost every choice of coefficients.
+\end{itemize}
+In dimension $n = 2$, both answers are positive: Khudai-Verenov (1962, reviewed in~\cite{Ilyashenko2008}) for generic polynomial foliations of $\C^2$, and Golenishcheva-Kutuzova and Kleptsyn~\cite{GKK2008} for generic analytic foliations of $\C^2$. In dimension $n \ge 3$, Loray and Rebelo~\cite{LorayRebelo} constructed nonempty open sets of minimal foliations in the full projective parameter space of $\mathbb{CP}^n$ (whose affine hyperplane-invariant locus lies on the boundary), Firsova~\cite{Firsova2013} established generic leaf topology and complex Kupka--Smale properties on Stein manifolds without concluding density of all leaves, and Alvarez--Deroin~\cite{AlvarezDeroin2023} and Gehlawat~\cite{Gehlawat2026} analyzed Jouanolou-type foliations on $\mathbb{CP}^2$.
+
+We settle both affine higher-dimensional questions completely, showing a sharp dichotomy between entire and fixed-degree polynomial vector fields for $n \ge 3$.
+
+\begin{theorem}[Entire vector fields: residual leaf density]\label{thm:entire}
+Let $n \ge 2$. In the space of entire holomorphic vector fields on $\C^n$ with the topology of uniform convergence on compact sets, there is a countable intersection of open dense sets of vector fields for which every regular leaf is dense in $\C^n$.
+\end{theorem}
+
+\begin{theorem}[Fixed-degree polynomial vector fields: open sets without dense leaves]\label{thm:poly}
+For every $n \ge 3$ and every integer $d \ge 2$, there exists a nonempty Euclidean open set of degree-$d$ homogeneous leading terms in $n$ variables such that, for every choice of lower-degree terms, the resulting polynomial vector field on $\C^n$ has no dense regular complex leaf. In particular, the Lebesgue-almost-every leaf-density assertion fails on a set of positive Lebesgue measure in the full affine coefficient space.
+\end{theorem}
+
+Sections~\ref{sec:model}--\ref{sec:residual} prove Theorem~\ref{thm:entire}. Sections~\ref{sec:poly-region}--\ref{sec:poly-closed} prove Theorem~\ref{thm:poly}. Section~\ref{sec:checks} summarizes the accompanying rational and quadrature verification script \texttt{check\_10758.py}.
+
+\section{Entire Fields: Model and Attraction to Finitely Many Directions}\label{sec:model}
+
+Write $B_R \subset \C^n$ for the open Euclidean ball of radius $R$ centered at $0$. To prove Theorem~\ref{thm:entire}, we first construct, for any prescribed integer $D \ge 2$, an entire model field satisfying:
+\begin{enumerate}
+  \item[(M1)] The model vanishes to order at least $D$ at the origin.
+  \item[(M2)] For every entire field in some compact-open neighborhood of the model, the closures (in $\C^n$) of \emph{all} regular leaves meeting $\partial B_1$ contain a common nonempty open subset of the regular locus (which may depend on the field).
+\end{enumerate}
+
+Throughout, every leaf closure is saturated at regular points: local plaques through nearby points converge to the plaque through a given regular point, and saturation propagates along finite chains of holomorphic flow boxes. Likewise, any fixed compact regular path ending on a transverse section persists for nearby initial points and nearby fields by finite flow-box chaining, continuous dependence, and transverse projection.
+
+Set $q = D - 1 \ge 1$ and define the homogeneous vector field
+\begin{equation}\label{eq:model-Y}
+  Y_j(z) = z_j \left(z_j^q + i \sum_{l=1}^n z_l^q\right), \qquad j = 1, \dots, n.
+\end{equation}
+Its sole zero is the origin (if $z \neq 0$, summing $z_j^q = -i \sum_l z_l^q$ over $j$ with $z_j \neq 0$ forces $\sum_l z_l^q = 0$, hence every $z_j = 0$). Call a vector $v \in \C^n$ \emph{distinguished} if its support $S = \{j : v_j \neq 0\}$ is nonempty, $v_j^q = 1$ for every $j \in S$, and $v_k = 1$ for $k = \min S$. There are finitely many distinguished vectors, and each punctured complex line $\C^* v$ is a regular leaf of $Y$.
+
+For each distinguished vector $v$ with $k = \min S$, take the local transverse section $T_v = \{z_k = 1\}$ near $v$, and let $H_v$ be the holonomy map of one positive turn around $0$ on the punctured line $\C^* v$, based at $v$.
+
+\begin{lemma}\label{lem:lemma1}
+There exist a finite radius $L > 2\sqrt{n}$ and a positive tolerance on $\overline{B}_L$ such that, for every entire vector field $Z$ within that tolerance of $Y$ on $\overline{B}_L$, all holonomy maps $H_v$ continue with fixed points $p_v(Z) \in T_v$ near $v$, and the closure of every regular leaf of $Z$ meeting $\partial B_1$ contains at least one $p_v(Z)$.
+\end{lemma}
+
+\begin{proof}
+We first show that for the unperturbed field $Y$, every nonzero point can reach points arbitrarily close to some distinguished vector along a compact regular path. Choose $j$ maximizing $|z_j|$, set $\xi = z_j$ and $y_l = z_l / \xi$ (so $y_j = 1$ and $|y_l| \le 1$), and divide $Y$ by $\xi^q$. In the rescaled complex time $\tau$,
+\[
+  \frac{d \log \xi}{d\tau} = 1 + i \sum_{l=1}^n y_l^q, \qquad
+  \frac{d y_l}{d\tau} = y_l (y_l^q - 1).
+\]
+The index set $S = \{l : y_l(0)^q = 1\}$ stays constant, zero ratios remain zero, and for every $l \notin S$ with $y_l(0) \neq 0$,
+\[
+  y_l(\tau)^q = \bigl[1 + (y_l(0)^{-q} - 1)e^{q\tau}\bigr]^{-1}.
+\]
+Because $|y_l(0)| \le 1$ and $y_l(0)^q \neq 1$, we never have $y_l(0)^q > 1$ real, so the denominator never vanishes along $\tau \in [0, \infty)$. For large real $T > 0$, every ratio $y_l(\tau)$ with $l \notin S$ satisfies $|y_l(\tau)| = O(e^{-T})$ uniformly along the vertical line $\RePart \tau = T$. On that line,
+\[
+  \frac{\partial \log |\xi|}{\partial (\ImPart \tau)} = -|S| + O(e^{-qT}),
+\]
+so a finite vertical move restores $|\xi| = 1$. Next use $\log \xi$ as complex time for a final phase adjustment of length at most $2\pi$: since $d(\log\xi)/d\tau = 1 + i|S| + O(e^{-qT})$, all small ratios remain $O(e^{-T})$, and setting the phase so that $z_{\min S} = 1$ lands on $T_v$ at distance $O(e^{-T})$ from the distinguished vector $v$ determined by the constant ratios on $S$. Every path for fixed $T$ is compact and regular.
+
+At a distinguished vector $v$ with $k = \min S$, take local coordinates on $T_v$ given by deviations $u = (z_l - v_l)_{l \in S \setminus \{k\}}$ and $w = (z_l)_{l \notin S}$. Since the ratio vector field vanishes at $v$, reparametrizing by $\log \xi$ divides its linearization by $1 + i|S|$, so $DH_v(v)$ is block scalar with multipliers
+\[
+  \lambda = \exp\!\left(\frac{2\pi i q}{1 + i|S|}\right), \qquad
+  \mu = \exp\!\left(\frac{-2\pi i}{1 + i|S|}\right).
+\]
+Because $\RePart\bigl(\frac{2\pi i q}{1+i|S|}\bigr) = \frac{2\pi q |S|}{1 + |S|^2} > 0$ and $\RePart\bigl(\frac{-2\pi i}{1+i|S|}\bigr) = \frac{-2\pi |S|}{1 + |S|^2} < 0$, we have $|\lambda| > 1 > |\mu|$ (omitting empty blocks). Hence $1$ is not an eigenvalue of $DH_v(v)$, and by the implicit function theorem and holomorphic ODE dependence, the fixed point persists as $p_v(Z)$ with displacement $O(\|Z - Y\|_{\overline{B}_L})$ once the finitely many loops lie strictly inside $B_L$.
+
+Choose a small closed product of balls $P_v \subset T_v$ centered at $v$ on which $H_v$ is defined. Centering coordinates at $p_v(Z)$, the nonlinear error relative to $\operatorname{diag}(\lambda, \mu)$ has arbitrarily small Lipschitz constant in $\max(\|u\|, \|w\|)$ for small $P_v$ and small perturbations. While an orbit remains in $P_v$, the cone $\|u\| \ge \|w\|$ is forward invariant with $\|u\|$ expanding uniformly by a factor bounded above $1$, whereas outside this cone $\|w\|$ contracts uniformly. Consequently, every forward orbit of the continued return that remains in $P_v$ converges to $p_v(Z)$.
+
+We now choose smaller open neighborhoods $N_v \subset \Int P_v$ in order of increasing $|S|$. For $|S| = 1$, $H_v$ is strictly contracting, so any small $N_v$ suffices. For $|S| > 1$, consider the compact set
+\[
+  E_v = \bigl(H_v(P_v) \setminus \Int P_v\bigr) \cap \{w = 0\}.
+\]
+Shrinking $P_v$ if needed, every point of $H_v(P_v)$ retains nonzero coordinates on $S$, and the only point of $H_v(P_v) \cap \{w = 0\}$ with all ratios on $S$ satisfying $y_l^q = 1$ is $v$. Hence at every point of $E_v$, the maximal-coordinate argument selects a strictly smaller support $S' \subsetneq S$, so every point of $E_v$ reaches a previously chosen $N_{v'}$. By compactness and persistence, this holds on an open neighborhood $W_v \supset E_v$ for all sufficiently close fields via finitely many compact regular paths (taking $W_v = \emptyset$ if $E_v = \emptyset$).
+
+We claim that $N_v$ and the perturbation tolerance can be chosen so that every first exit from $P_v$ starting in $N_v$ lands in $W_v$. Otherwise, there exist initial points approaching $v$ and perturbations converging to $Y$ whose first exits lie outside $W_v$. The exit times tend to $\infty$; passing to a convergent subsequence yields a limit point $x_\infty \in (H_v(P_v) \setminus \Int P_v) \setminus W_v$ admitting arbitrarily long backward orbit segments inside $P_v$ under the unperturbed map $H_v$. Since $\{w = 0\}$ is $H_v$-invariant and $\|w_{\mathrm{next}}\| \le c\|w\|$ on $P_v$ for some $c < 1$, we get $w(x_\infty) = 0$, so $x_\infty \in E_v \subset W_v$, a contradiction.
+
+Thus every point in any $N_v$ either converges to $p_v(Z)$ or reaches some $N_{v'}$ of strictly smaller support. Since $|S|$ takes finitely many values, descending induction implies every leaf hitting any $N_v$ accumulates at some $p_{v''}(Z)$. Finally, cover the compact sphere $\partial B_1$ by finitely many open sets from which paths into some $N_v$ persist. Choosing $L > 2\sqrt{n}$ large enough that all finitely many loops, flow boxes, and auxiliary paths lie strictly inside $B_L$, uniform approximation on $\overline{B}_L$ supplies all $C^1$ estimates by the Cauchy inequalities.
+\end{proof}
+
+\section{Holomorphic Approximation on Tubes About Attached Arcs}\label{sec:tube}
+
+Let $K$ be the union of $\overline{B}_L$ with finitely many pairwise disjoint smoothly embedded arcs $\gamma_j : [0, 1] \to \C^n$, each having both endpoints on $\partial B_L$, otherwise disjoint from $\overline{B}_L$, agreeing with a straight segment near one endpoint, and not wholly contained in the complex line through that segment. For each arc, let $f_j : [0, 1] \to \C^n$ and $A_j : [0, 1] \to \Mat_{n \times n}(\C)$ be smooth, compactly supported in $(0, 1)$, and compatible in the sense that $f_j'(s) = A_j(s)\gamma_j'(s)$.
+
+\begin{lemma}\label{lem:lemma2}
+For each fixed integer $D \ge 2$ and all sufficiently small $h > 0$, there exists an entire vector field $E_h$ on $\C^n$ vanishing to order at least $D$ at $0$ such that, with $\eta = h^{3/2}$,
+\[
+  \sup_{\overline{B}_L} |E_h| = O(e^{-c/h^2}), \qquad
+  E_h\bigl(\gamma_j(t) + b\bigr) = f_j(t) + A_j(t)b + O_C(h^2)
+  \quad (0 \le t \le 1,\; |b| \le C\eta)
+\]
+for every fixed $C > 0$ and some constant $c > 0$. The construction is linear in the compatible data $(f_j, A_j)$ for fixed common compact supports, with uniform estimates over bounded smooth families.
+\end{lemma}
+
+\begin{proof}
+By Izzo and Stout~\cite[Corollary~1.4]{IzzoStout2021} (applied with ambient Stein neighborhood $\C^n$ and the complex line through each straight subarc as the analytic variety), adjoining the arcs one by one preserves polynomial convexity, so $K$ is a polynomially convex Stein compact. By Forn\ae ss, Forstneri\v{c}, and Wold~\cite[Definition~5 and Theorem~20]{FFW2020}, any smooth map on the arcs vanishing near $\overline{B}_L$ can be approximated uniformly on $K$ and in $C^1$ along the arcs by maps holomorphic near $K$, and hence by polynomial maps via Oka--Weil approximation on a slightly larger polynomially convex neighborhood of $K$ (with $C^1$ precision via Cauchy estimates).
+
+On each arc $\gamma_j$, pick a closed interior subinterval $I_j \subset (0, 1)$ containing the supports of $f_j, A_j$ in its interior. Define a smooth model map into $\R^{2m}$ sending $I_j$ into a dedicated real coordinate 2-plane via $t \mapsto (\cos \pi t, \sin \pi t)$, extending by the same formula on a slightly larger subinterval, tapering smoothly to $0$ near the endpoints, and vanishing on $\overline{B}_L$. Let $F : \C^n \to \C^m$ be a fixed polynomial approximation sufficiently close uniformly on $K$ and in $C^1$ along the arcs. Using the complex bilinear dot product ($a^2 = a \cdot a$) and setting $p_j(s) = F(\gamma_j(s))$ for $s \in I_j$, injectivity on the untapered part, separation between distinct components, and the $C^1$ tangent bound yield $c_0 > 0$ such that
+\[
+  \RePart \bigl(p_j(s) - F(z)\bigr)^2 \ge
+  \begin{cases}
+    c_0 |s - t|^2, & z = \gamma_j(t), \\
+    c_0, & z \in \overline{B}_L \text{ or } z \text{ on another arc}.
+  \end{cases}
+\]
+
+For each arc $j$, write
+\[
+  a(s) = p_j'(s), \quad \theta(s) = \sqrt{a(s)^2}, \quad
+  Q = \bigl(p_j(s) - F(z)\bigr)^2, \quad
+  l = \frac{(p_j(s) - F(z)) \cdot a(s)}{\theta(s)}, \quad
+  W = Q - l^2,
+\]
+taking the holomorphic square root near the positive real length $|a(s)|$. Define the entire vector field
+\begin{equation}\label{eq:gaussian-kernel}
+  \widetilde{E}_h(z) = \sum_j \frac{1}{\sqrt{\pi} h} \int_{I_j}
+  e^{-Q/h^2}\!\left(1 + \frac{W}{h^2}\right) (\partial_s l)\,
+  \bigl[f_j(s) + A_j(s)(z - \gamma_j(s))\bigr]\, ds.
+\end{equation}
+On a fixed neighborhood of $\overline{B}_L$ and on tubes around other arcs, every term is $O(e^{-c/h^2})$.
+
+Now evaluate \eqref{eq:gaussian-kernel} at $z = \gamma_j(t) + b$ with $|b| \le C\eta$. If $t$ stays outside a fixed small neighborhood of the data supports, all terms are exponentially small. Otherwise split the integral into $|s - t| \le r$ (for small fixed $r > 0$ inside $I_j$) and the exponentially small complement. Writing $d = s - t$, we have $p_j(s) - F(z) = a(s)d + O_C(d^2 + \eta)$. Since $W$ is the complex-bilinear square of the component orthogonal to $a(s)$, its linear $d$-term vanishes, giving uniformly on $|d| \le r$:
+\[
+  \RePart Q,\; \RePart l^2 \ge c_1 d^2 - C_1 \eta^2, \qquad |W| \le C_1 (d^2 + \eta)^2.
+\]
+Differentiating $x \mapsto e^{-(l^2 + xW)/h^2}(1 + xW/h^2)$ for $x \in [0, 1]$ yields derivative $-x (W/h^2)^2 e^{-(l^2 + xW)/h^2}$, whose magnitude is bounded by $C_2 e^{-c_1 d^2/h^2}(d^2 + \eta)^4/h^4$ (using $\eta^2/h^2 = h \le 1$). Integrating against $1/(\sqrt{\pi}h)$ produces an error of size
+\[
+  O_C\!\left(h^4 + \frac{\eta^4}{h^4}\right) = O_C(h^2).
+\]
+Thus we may replace $e^{-Q/h^2}(1 + W/h^2)$ by $e^{-l^2/h^2}$ at cost $O_C(h^2)$. By compatibility $f_j' = A_j \gamma_j'$,
+\[
+  f_j(s) + A_j(s)\bigl(\gamma_j(t) + b - \gamma_j(s)\bigr)
+  = f_j(t) + A_j(t)b + O_C(d^2 + \eta |d|),
+\]
+whose remainder integrates to $O_C(h^2 + \eta h) = O_C(h^2)$. Finally, using the entire primitive of $e^{-l^2/h^2}$, the endpoint values $l(t \pm r)$ lie in fixed sectors of aperture $< \pi/2$ around $\pm \R_{>0}$ with moduli bounded away from $0$, so contour deformation to the real rays gives
+\[
+  \frac{1}{\sqrt{\pi}h} \int_{t-r}^{t+r} e^{-l^2/h^2} (\partial_s l)\, ds = 1 + O(e^{-c'/h^2}).
+\]
+To enforce vanishing order $\ge D$ at $0$, subtract the Taylor polynomial of $\widetilde{E}_h$ of degree $D - 1$ at $0$; its coefficients are $O(e^{-c/h^2})$ by Cauchy estimates on $\overline{B}_L$, affecting every fixed compact only by $O(e^{-c/h^2})$.
+\end{proof}
+
+\section{Prescribed Affine Transfers and Common Open Set}\label{sec:transfers}
+
+For each distinguished vector $v$ with $k = \min S$, identify $T_v$ with $\C^{n-1}$ centered at $v$ via $x \mapsto v + \eta I_v x$, where $I_v : \C^{n-1} \to \C^n$ inserts $0$ in coordinate $k$.
+
+\begin{lemma}\label{lem:lemma3}
+Prescribe finitely many ordered pairs $(v, v')$ of distinguished vectors (allowing repetitions and $v = v'$) and, for each pair, a complex affine isomorphism $x \mapsto Ax + b$ of $\C^{n-1}$. There exist entire vector fields $Y_h$ vanishing to order at least $D$ at $0$, exponentially close to $Y$ on $\overline{B}_L$, such that for any fixed scaled transverse radius, the induced holonomies from $T_v$ to $T_{v'}$ are defined on the whole ball of that radius for sufficiently small $h$ and converge there in $C^1$ to the prescribed affine maps.
+\end{lemma}
+
+\begin{proof}
+Choose distinct attachment points on the circles $(\C^* v) \cap \partial B_L$ for every endpoint of every requested pair. Since the real dimension is $2n \ge 4$, we can join each pair of boundary points by pairwise disjoint smooth embedded arcs in $\C^n \setminus \overline{B}_L$ having short outward radial ends and bending off the initial complex line, meeting the hypotheses of Lemma~\ref{lem:lemma2}.
+
+Fix one arc $\gamma : [0, 1] \to \C^n$ from $\alpha \in (\C^* v) \cap \partial B_L$ to $\beta \in (\C^* v') \cap \partial B_L$. Precede $\gamma$ by a compact regular path in $\overline{B}_L \cap \C^* v$ from $v$ to $\alpha$, and follow $\gamma$ by a compact regular path in $\overline{B}_L \cap \C^* v'$ from $\beta$ to $v'$. Traverse the two interior line paths by $z' = a(s)Y(z)$ with piecewise smooth complex scalars. On the exterior arc $\gamma$, choose a smooth nonzero complex scalar $a : [0, 1] \to \C^*$ such that $V(s) := \gamma'(s)/a(s) = Y(\gamma(s))$ near both endpoints (possible since the ends are radial and $\C^*$ is connected).
+
+Construct a smooth path $M : [0, 1] \to \GL(n, \C)$ with $M(0) = I_n$, $M(s)Y(\alpha) = V(s)$ on $[0, 1]$, and $M' = a\, DY(\gamma) M$ near $0$ and $1$, such that $M(1)$ induces any prescribed complex-linear isomorphism $\C^n/\C Y(\alpha) \to \C^n/\C Y(\beta)$: pick an endpoint matrix in $\GL(n, \C)$ carrying $Y(\alpha)$ to $Y(\beta)$ and realizing the quotient isomorphism, solve the linear ODE forward near $0$ and backward near $1$, and connect the two pieces in a smooth moving frame whose first vector is $V(s)$ using the path-connectedness of the subgroup of $\GL(n, \C)$ fixing the first basis vector (whose lower block lies in $\GL(n-1, \C)$ and whose top row is free).
+
+Set $J(s) = a(s)^{-1} M'(s) M(s)^{-1}$, so $V' = J\gamma'$ and $J = DY(\gamma)$ near $\{0, 1\}$. For any smooth interior-supported vector $g(s)$, set $B(s) = g'(s)\overline{\gamma'(s)}^{\,t}/|\gamma'(s)|^2$, which satisfies $B\gamma' = g'$. Apply Lemma~\ref{lem:lemma2} simultaneously to $f + \eta g$ and $A_0 + \eta B$ on all arcs, where $f = V - Y(\gamma)$ and $A_0 = J - DY(\gamma)$, and put $Y_h = Y + E_h$. Since $h^2 = o(\eta)$, uniformly for bounded $u \in \C^n$,
+\[
+  Y_h\bigl(\gamma(s) + \eta u\bigr) = V(s) + \eta\bigl[J(s) u + g(s)\bigr] + o(\eta),
+\]
+while on the two interior line paths $E_h$ is exponentially small.
+
+Integrating the real-time ODE $z' = a(s) Y_h(z)$ along all three segments stays inside individual complex leaves (as $a(s) Y_h(z)$ is a complex multiple of $Y_h(z)$). Along $\gamma$, the scaled displacement $u(s) = \eta^{-1}(z(s) - \gamma(s))$ solves $u' = a J u + a g + o(1)$. By Gronwall's inequality up to first exit from a larger ball, $u(s)$ stays bounded and converges uniformly to the affine solution of $u' = a J u + a g$, whose added shift at $\beta$ is $M(1) \int_0^1 M(s)^{-1} a(s) g(s)\, ds$. Choosing $g(s) = a(s)^{-1} M(s) M(1)^{-1} u_* \psi(s)$ with an interior bump $\psi$ of integral $1$ realizes any target displacement $u_* \in \C^n$. Composing with the variational maps along the two interior line paths and the local holomorphic projection onto $T_{v'}$ (whose first-order linear part is projection along $\C Y(v')$) realizes any prescribed affine isomorphism $x \mapsto A x + b$. Uniform convergence on a larger transverse ball implies $C^1$ convergence on the desired ball by Cauchy estimates.
+\end{proof}
+
+\begin{proposition}[Verification of (M1) and (M2)]\label{prop:model}
+For every $D \ge 2$, there exists an entire field $Y_h$ satisfying (M1) and (M2).
+\end{proposition}
+
+\begin{proof}
+Fix one distinguished vector $v_*$. Using Lemma~\ref{lem:lemma3}, prescribe for each $v \neq v_*$ a transfer $T_v \to T_{v_*}$ with scaled limit $x \mapsto x$, and at $v_*$ prescribe finitely many self-transfers $F_j(x) = \frac{1}{2}x + b_j$, where $\{b_j\}$ is a finite $1/8$-net in the closed unit ball $\overline{B}_1 \subset \C^{n-1}$ with $|b_j| \le 1$.
+
+Fix $h > 0$ small enough that $Y_h$ satisfies Lemma~\ref{lem:lemma1}, every continued fixed point $p_v(Y_h)$ has scaled norm $< 1/4$ (using $e^{-c/h^2} = o(\eta)$), transfers from $p_v(Y_h)$ land in $T_{v_*}$ at scaled norm $< 1$, and each realized self-transfer $G_j$ is defined on the closed ball $\overline{B}_3 \subset \C^{n-1}$ with $\|G_j - F_j\|_{\overline{B}_3} < 1/16$ and $\|DG_j - \frac{1}{2}I\|_{\overline{B}_3} < 1/8$. All these strict inequalities persist on a compact-open neighborhood $\mathcal{U}$ of $Y_h$ (keeping $h$ and the sections fixed).
+
+For every field in $\mathcal{U}$ and every $j$, $G_j(\overline{B}_3) \subset \overline{B}_3$ (since $\frac{3}{2} + 1 + \frac{1}{16} < 3$) and $G_j$ has Lipschitz constant $\le \frac{1}{2} + \frac{1}{8} = \frac{5}{8}$ on $\overline{B}_3$. Given any $y \in \overline{B}_1$, pick $j$ with $|y - b_j| \le 1/8$. Then $G_j(x) = y$ rewrites as
+\[
+  x = 2(y - b_j) - 2\bigl(G_j(x) - F_j(x)\bigr),
+\]
+whose right-hand side maps $\overline{B}_1$ into itself (bound $2(\frac{1}{8} + \frac{1}{16}) = \frac{3}{8} < 1$) with Lipschitz constant $\le 2 \cdot \frac{1}{8} = \frac{1}{4}$. By Banach contraction, every $y \in \overline{B}_1$ has a preimage $x \in \overline{B}_1$ under some $G_j$. Iterating yields, for every $m \ge 1$, a word $G_{j_1} \circ \dots \circ G_{j_m}$ mapping some point of $\overline{B}_1$ to $y$, and hence mapping every point of $\overline{B}_3$ within $4(5/8)^m$ of $y$.
+
+Now let $L$ be any regular leaf of a field in $\mathcal{U}$ meeting $\partial B_1$. By Lemma~\ref{lem:lemma1}, $\overline{L}$ contains some $p_v$. By saturation and the first transfer $T_v \to T_{v_*}$, $\overline{L}$ meets $\overline{B}_3 \subset T_{v_*}$. Applying the contractive words and closedness shows $\overline{B}_1 \subset \overline{L} \cap T_{v_*}$. Saturating the interior of this transverse ball gives a nonempty open regular subset common to the closures of all leaves meeting $\partial B_1$.
+\end{proof}
+
+\section{From a Large Sphere to the Residual Theorem}\label{sec:residual}
+
+\begin{proof}[Proof of Theorem~\ref{thm:entire}]
+Fix an integer $m \ge 1$. We prove that the set $\mathcal{O}_m$ of entire fields for which every regular leaf meeting $B_m$ has closure containing $B_m$ contains an open dense set.
+
+Let $\mathcal{W}$ be any nonempty open set in the compact-open topology. Pick a polynomial field $P \in \mathcal{W}$ by Taylor truncation, choose integers $\deg P < b < D$ with $D \ge 2$, and let $Y_h$ be the model of Proposition~\ref{prop:model} for this $D$. For $R > m$, define
+\[
+  X_R(z) = P(z) + R^b Y_h(z/R).
+\]
+Because $Y_h$ vanishes to order $\ge D > b$ at $0$, $X_R \to P$ uniformly on every compact set as $R \to \infty$, so $X_R \in \mathcal{W}$ for large $R$. Under the dilation $\zeta = z/R$, rescaling by $R^{1-b}$ gives $Y_h(\zeta) + R^{-b} P(R\zeta)$, which converges to $Y_h$ uniformly on compacts since $b > \deg P$. Hence for sufficiently large fixed $R > m$, $X_R \in \mathcal{W}$ and (M2) holds for $X_R$ on $\partial B_R$, persisting on an open neighborhood of $X_R$.
+
+By Sard's theorem, an arbitrarily small constant translation $X_R(z) + c$ makes $0$ a regular value, so all zeros on $\overline{B}_R$ are finite in number and simple; both simplicity of zeros on $\overline{B}_R$ and membership in $\mathcal{W}$ plus (M2) on $\partial B_R$ persist on a nonempty open set $\mathcal{V} \subset \mathcal{W}$ (by Cauchy $C^1$ control from a slightly larger ball).
+
+Take any field $X \in \mathcal{V}$. We claim every regular leaf $L$ of $X$ meeting $B_R$ must meet $\partial B_R$. Otherwise, by connectedness $L \subset B_R$, so $C := \overline{L}$ is compact in $\overline{B}_R$. Choose a polynomial $f$ vanishing on the finitely many zeros of $X$ in $\overline{B}_R$ and nonzero at some point of $L$. Then $|f(z)|^2 e^{|z|^2}$ attains a positive maximum on $C$ at a regular point $z_0 \in C$ with $f(z_0) \neq 0$. By saturation, the local complex plaque of $X$ through $z_0$ lies in $C$. On this plaque, $\log |f(z)|^2 + |z|^2$ is strictly subharmonic near its local maximum $z_0$, a contradiction.
+
+Thus every regular leaf meeting $B_R$ meets $\partial B_R$, so by (M2) its closure contains a common nonempty open regular set $U$. Given any two leaves $L_1, L_2$ meeting $B_R$, $U \subset \overline{L_2}$ implies $L_2 \cap U \neq \emptyset$, hence $L_2 \cap \overline{L_1} \neq \emptyset$; by saturation, $L_2 \subset \overline{L_1}$. Therefore $\overline{L_1}$ contains every regular point of $B_R$, and by closedness $\overline{L_1} \supset B_R \supset B_m$.
+
+The union of such open sets $\mathcal{V}$ over all $\mathcal{W}$ is an open dense set $\mathcal{U}_m \subset \mathcal{O}_m$. Since the Fr\'echet space of entire vector fields is a Baire space, $\bigcap_{m=1}^\infty \mathcal{U}_m$ is residual, and for any field in this intersection, every regular leaf meets $B_m$ for all sufficiently large $m$ and hence contains every $B_m$ in its closure.
+\end{proof}
+
+\section{Polynomial Fields: An Outward-Escaping Invariant Region}\label{sec:poly-region}
+
+We now prove Theorem~\ref{thm:poly}. Fix $n \ge 3$ and $d \ge 2$. Write coordinates on $\C^n$ as $(x, w) \in \C^3 \times \C^{n-3}$ (omitting $w$ when $n = 3$), and define the homogeneous model vector field
+\[
+  X_0(x, w) = \bigl(J(x),\, 0\bigr), \qquad J(x) = (x_2^d, x_3^d, x_1^d).
+\]
+By Gehlawat~\cite[Proposition~5.2 and Theorem~6.1(i)]{Gehlawat2026}, for sufficiently small $\epsilon > 0$, the smooth positive homogeneous function
+\[
+  r(x) = \left(\sum_{j=1}^3 |x_j|^{d+1} + \epsilon \|x\|^{d+1}\right)^{1/(d+1)}
+\]
+on $\C^3 \setminus \{0\}$ (satisfying $r(ax) = |a|\, r(x)$ for $a \in \C^*$) obeys the strict complex-Hessian inequality
+\begin{equation}\label{eq:gehlawat}
+  r_{\tau\bar{\tau}} > |r_{\tau\tau}| \qquad \text{along } \frac{dx}{d\tau} = J(x)
+\end{equation}
+at every critical point of $r$ restricted to a complex trajectory of $J$. (Taking the $1/(d+1)$-th power of the homogeneous potential of~\cite[Proposition~5.2]{Gehlawat2026} multiplies both $r_{\tau\bar{\tau}}$ and $r_{\tau\tau}$ by the same positive scalar at any critical point where $r_\tau = 0$, preserving \eqref{eq:gehlawat}.) Direct differentiation verifies that the first coordinate axis $\{(x_1, 0, 0) : x_1 \neq 0\}$ consists of critical points of $r$ along $J$.
+
+For a polynomial vector field $X$ of degree $d$ on $\C^n$ close in all coefficients to $X_0$, introduce homogeneous-blowup coordinates on $\{r(x) \ge 1\}$:
+\[
+  u = \frac{x}{r(x)}, \qquad y = \frac{w}{r(x)}, \qquad \rho = \frac{1}{r(x)},
+\]
+on the compact set $K = \{(u, y, \rho) : r(u) = 1,\; |y| \le 1,\; 0 \le \rho \le 1\}$. Define
+\[
+  F(u, y, \rho) = \bigl(F_x, F_w\bigr) := \rho^d X\!\left(\frac{u}{\rho}, \frac{y}{\rho}\right),
+  \qquad g(u, y, \rho) := \partial r(u) F_x(u, y, \rho),
+\]
+where $\partial r$ is the complex-linear differential ($dr(v) = 2\RePart(\partial r \cdot v)$). Notice that $F$ extends polynomially across $\rho = 0$, and at $X = X_0$ we have $F = (J(u), 0)$, so $F_x$ stays bounded away from $0$ on $K$ for all $X$ in a coefficient neighborhood of $X_0$.
+
+Consider the real vector field on $\{r(x) \ge 1\}$ given by
+\[
+  (\dot{x}, \dot{w}) = r(x)\overline{g}\, F = r(x)^{1-d} \overline{g}\, X(x, w).
+\]
+Its real trajectories remain inside regular complex leaves wherever $X \neq 0$. By homogeneity of $r$,
+\begin{equation}\label{eq:real-flow}
+  \frac{d \log r}{dt} = 2|g|^2, \qquad
+  (\dot{u}, \dot{y}) = \overline{g}\, F - 2|g|^2 (u, y), \qquad
+  \dot{\rho} = -2|g|^2 \rho.
+\end{equation}
+Set $A = \bar{\partial}_{u,y} g \cdot \overline{F}$, $B = \partial_{u,y} g \cdot F$, and $E = D_\R g[(u, y, \rho)]$. Since $F$ is holomorphic in $(u, y)$, $A$ is real and equals the Levi form of $r$ evaluated on $F_x$. Differentiating $g$ along \eqref{eq:real-flow} gives
+\begin{equation}\label{eq:g-dot}
+  \dot{g} = g A + \overline{g}\, B - 2|g|^2 E, \qquad
+  \frac{d|g|^2}{dt} \ge 2|g|^2\bigl(A - |B| - 2|g|\,|E|\bigr).
+\end{equation}
+At $X = X_0$, we have $g = r_\tau$, $A = r_{\tau\bar{\tau}}$, and $B = r_{\tau\tau}$ at $u$, so by \eqref{eq:gehlawat} the bracket $A - |B| - 2|g||E|$ is strictly positive on the compact set $K \cap \{g = 0\}$. By continuity, there exists $\delta > 0$ such that for all $X$ sufficiently close to $X_0$ in coefficient space, $A - |B| - 2|g||E| > 0$ on $K \cap \{|g| \le \delta\}$.
+
+\begin{lemma}\label{lem:invariance}
+Fix $0 < c < \delta$, and shrink the coefficient neighborhood of $X_0$ so that $|F_w| < c$ on $K$. Then the region
+\[
+  \mathcal{R} = \bigl\{(x, w) \in \C^n : r(x) \ge 1,\; |w| \le r(x),\; |g| \ge c\bigr\}
+\]
+is positively invariant under the real flow \eqref{eq:real-flow}, with every active boundary inequality strictly inward (including at corners). Moreover, on $\mathcal{R}$ the flow exists for all $t \ge 0$ and satisfies
+\begin{equation}\label{eq:r-growth}
+  r(0)\, e^{2c^2 t} \le r(t) \le r(0)\, e^{2 (\max_K |g|^2)\, t}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At $r(x) = 1$ with $|g| \ge c$, $\frac{d}{dt}\log r = 2|g|^2 \ge 2c^2 > 0$. At $|g| = c < \delta$ on $K$, \eqref{eq:g-dot} gives $\frac{d}{dt}|g|^2 > 0$. At $|y| = 1$ (i.e., $|w| = r(x)$) with $|g| \ge c$, \eqref{eq:real-flow} and $|F_w| < c$ give
+\[
+  \frac{d}{dt}|y|^2 = 2\RePart(\bar{y} \cdot \overline{g} F_w) - 4|g|^2 |y|^2 \le 2|g|\,|F_w| - 4|g|^2 < 0.
+\]
+Hence every active boundary inequality moves strictly inward, so $\mathcal{R}$ is positively invariant. Integrating $2c^2 \le \frac{d}{dt}\log r \le 2\max_K |g|^2$ yields \eqref{eq:r-growth}. Since $r(x)$ is equivalent to $\|x\|$ and $|w| \le r(x)$ on $\mathcal{R}$, trajectories cannot blow up in finite time or approach $x = 0$, so the flow is complete for all $t \ge 0$ on $\mathcal{R}$ and escapes uniformly to infinity.
+\end{proof}
+
+\section{Closed Leaves and Proof of Theorem~\ref{thm:poly}}\label{sec:poly-closed}
+
+\begin{proof}[Proof of Theorem~\ref{thm:poly}]
+Pick a point $p_0 = (x_0, 0)$ on the first coordinate axis with $r(x_0) = 2$ and $w = 0$. For $X_0$, $p_0$ is regular and $g(p_0) = 0$. On the complex leaf of $X_0$ through $p_0$, $g = r(x)^{-d}\partial r(x) J(x)$, so the real differential of $g$ in complex leaf time $\tau$ at $p_0$ is $h \mapsto r_{\tau\tau} h + r_{\tau\bar{\tau}} \bar{h}$, which is invertible by \eqref{eq:gehlawat}.
+
+Take a local holomorphic flow box around $p_0$ parametrized by transverse coordinates $\sigma \in \Sigma$ and complex leaf time $\tau$. By the inverse function theorem, $(\sigma, \RePart g, \ImPart g)$ form smooth local real coordinates smoothly depending on the coefficients of $X$ near $X_0$. First choose $0 < c < \delta$ small enough (using the model chart) that, after shrinking the transversal $\Sigma$ and the coefficient neighborhood of $X_0$ (also enforcing $|F_w| < c$ on $K$ for Lemma~\ref{lem:invariance}), every plaque in the flow box contains a compact disk $D_\sigma = \{|g| \le c\}$ lying strictly inside $\{r(x) > 1,\; |w| < r(x)\}$, and the union $\bigcup_{\sigma \in \Sigma} \Int(D_\sigma)$ contains a nonempty open set $U \subset \C^n$.
+
+Fix any plaque disk $D = D_\sigma$ for a field $X$ in this coefficient neighborhood. Along $\partial D = \{|g| = c\}$, we have $\partial D \subset \mathcal{R}$, and by \eqref{eq:g-dot} the real flow $\Phi^t$ of \eqref{eq:real-flow} points strictly transversely outward from $D$. Form the subset
+\[
+  M = D \cup \bigcup_{t \ge 0} \Phi^t(\partial D),
+\]
+which lies inside a single regular complex leaf $L$ of $X$.
+\begin{itemize}
+  \item \emph{$M$ is open in the intrinsic topology of $L$:} Transversality along $\partial D$ produces an open collar on the exterior of $\partial D$ inside $L$, and the local diffeomorphisms $\Phi^t$ transport this collar along every outgoing trajectory $\Phi^t(\partial D)$ ($t \ge 0$).
+  \item \emph{$M$ is closed in $\C^n$:} Let $q_k = \Phi^{t_k}(z_k) \in M$ ($z_k \in \partial D$, $t_k \ge 0$) converge in $\C^n$. Then $r(q_k)$ is bounded, so by \eqref{eq:r-growth} the times $t_k$ stay bounded. Compactness of $\partial D$ yields a limit $(t_\infty, z_\infty) \in [0, \infty) \times \partial D$, so $\lim q_k = \Phi^{t_\infty}(z_\infty) \in M$.
+\end{itemize}
+Because the inclusion $L \hookrightarrow \C^n$ is continuous, $M$ is both open and closed in the connected leaf $L$, forcing $L = M$. In particular, $L$ is a closed subset of $\C^n$ contained in $\{r(x) \ge 1\}$, so $L$ misses the open Euclidean ball $\{r(x) < 1\}$. Any dense regular leaf of $X$ would have to intersect the nonempty open set $U \subset \bigcup_\sigma \Int(D_\sigma)$ and therefore coincide with one of these closed leaves $L = M$, a contradiction.
+
+Thus every polynomial vector field $X$ in a full Euclidean open neighborhood $\mathcal{N}_0$ of $X_0$ has no dense regular leaf. Now let $\mathcal{H}_0$ be the nonempty Euclidean open set of degree-$d$ homogeneous leading terms $X_{\mathrm{top}}$ such that $(X_{\mathrm{top}}, 0) \in \mathcal{N}_0$ (zero lower-degree terms). For any $X_{\mathrm{top}} \in \mathcal{H}_0$ and \emph{any} choice of lower-degree polynomial terms $X_{\mathrm{low}}$ of degree $\le d - 1$, let $X = X_{\mathrm{top}} + X_{\mathrm{low}}$. The rescaled field $R^{-d} X(R\,\cdot)$ converges in coefficient space to $X_{\mathrm{top}} \in \mathcal{N}_0$ as $R \to \infty$, hence lies in $\mathcal{N}_0$ for sufficiently large $R$. Since coordinate dilation and nonzero scalar multiplication preserve the absence of dense regular leaves, $X$ has no dense regular leaf.
+\end{proof}
+
+\section{Finite Algebraic and Numerical Verification}\label{sec:checks}
+
+The companion script \texttt{check\_10758.py} (Python standard library only, verified identically on Python~3.9 and Python~3.15) checks two quantitative components of the proof of Theorem~\ref{thm:entire}:
+\begin{enumerate}
+  \item \emph{Exact rational arithmetic checks} (\texttt{check\_scales}): confirms the exponent balance in Lemma~\ref{lem:lemma2} ($\min(8 - 4, 4\cdot\frac{3}{2} - 4) = 2 > \frac{3}{2}$, $2\cdot\frac{3}{2} - 2 < \frac{3}{2}$), all four contraction and covering bounds in Proposition~\ref{prop:model} ($3\cdot\frac{1}{2} + 1 + \frac{1}{16} < 3$, $\frac{1}{2} + \frac{1}{8} < 1$, $(\frac{1}{8} + \frac{1}{16})/\frac{1}{2} < 1$, $\frac{1}{8}/\frac{1}{2} < 1$), and the hyperbolic holonomy signs $\RePart(\log\mu) < 0 < \RePart(\log\lambda)$ across supports $1 \le |S| \le 14$ and degrees $2 \le D \le 12$.
+  \item \emph{Quadrature verification of the Gaussian tube kernel} (\texttt{gaussian\_errors}): evaluates \eqref{eq:gaussian-kernel} against the uncorrected kernel without $(1 + W/h^2)$ on a curved complex polynomial arc image for $h = 2^{-5}, 2^{-7}, \dots, 2^{-15}$ and three normal directions ($1$, $i$, $0.7 - 0.4i$), confirming quadrature stability below $2 \times 10^{-14}$ and exact scaling: the uncorrected kernel incurs $\Theta(h)$ error (too large for tube radius $\eta = h^{3/2}$), whereas the corrected kernel $(1 + W/h^2)$ achieves $O(h^2) = o(h^{3/2})$ error uniformly across all normal directions.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{Ilyashenko2008}
+Y.~Ilyashenko, \emph{Some open problems in real and complex dynamical systems}, Nonlinearity \textbf{21} (2008), T101--T107, \texttt{doi:10.1088/0951-7715/21/7/T01}.
+
+\bibitem{GKK2008}
+T.~Golenishcheva-Kutuzova and V.~Kleptsyn, \emph{Minimality and ergodicity of a generic analytic foliation of $\C^2$}, Ergodic Theory Dynam.\ Systems \textbf{28} (2008), 1533--1544, \texttt{doi:10.1017/S0143385707000934}.
+
+\bibitem{LorayRebelo}
+F.~Loray and J.~C. Rebelo, \emph{Stably chaotic rational vector fields on $\mathbb{CP}^n$}, Stony Brook IMS Preprint \texttt{ims00-05}.
+
+\bibitem{Firsova2013}
+T.~Firsova, \emph{Structure of leaves and the complex Kupka--Smale property}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{63} (2013), 1849--1879, \texttt{doi:10.5802/aif.2816}.
+
+\bibitem{IzzoStout2021}
+A.~J. Izzo and E.~L. Stout, \emph{Polynomially convex arcs in polynomially convex simple closed curves}, \texttt{arXiv:2103.17214v2} (2021).
+
+\bibitem{FFW2020}
+J.~E. Forn\ae ss, F.~Forstneri\v{c}, and E.~F. Wold, \emph{Holomorphic approximation: the legacy of Weierstrass, Runge, Oka--Weil, and Mergelyan}, survey preprint (2020), \url{https://users.fmf.uni-lj.si/forstneric/papers/2020Approximation.pdf}.
+
+\bibitem{AlvarezDeroin2023}
+A.~Alvarez and B.~Deroin, \emph{Stabilit\'e structurelle du feuilletage de Jouanolou de degr\'e 2}, \texttt{arXiv:2303.09313v1} (2023).
+
+\bibitem{Gehlawat2026}
+S.~Gehlawat, \emph{Structural stability of the Jouanolou foliations in every degree}, \texttt{arXiv:2609.35597} (2026).
+\end{thebibliography}
+
+\end{document}

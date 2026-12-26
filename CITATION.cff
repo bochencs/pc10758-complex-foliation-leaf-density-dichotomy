@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Density of Leaves of Generic Entire and Polynomial Foliations of C^n in Dimension n >= 3 (PC-010758)"
+authors:
+  - family-names: Chen
+    given-names: Bo
+    affiliation: University of Hong Kong
+date-released: 2026-12-26
+license: CC-BY-4.0
